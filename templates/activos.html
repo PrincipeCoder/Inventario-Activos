@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-white">Inventario de Activos</h1>
+        <p class="text-cyber-muted mt-1">Gestión de dispositivos y mapeo de vulnerabilidades.</p>
+    </div>
+    
+    <!-- Formulario de Búsqueda ($regex en MongoDB) -->
+    <form action="{{ url_for('listar_activos') }}" method="GET" class="w-full md:w-auto flex relative">
+        <input type="text" name="busqueda" value="{{ busqueda }}" placeholder="Buscar por IP o Nombre..." 
+               class="w-full md:w-80 bg-slate-900 border border-slate-700 rounded-l-lg py-2 px-4 text-white focus:outline-none focus:border-cyber-primary focus:ring-1 focus:ring-cyber-primary transition-colors">
+        <button type="submit" class="bg-cyber-primary hover:bg-cyber-primaryHover text-white px-4 py-2 rounded-r-lg font-medium transition-colors">
+            Buscar
+        </button>
+        {% if busqueda %}
+            <a href="{{ url_for('listar_activos') }}" class="absolute -bottom-6 right-0 text-xs text-cyber-accent hover:underline">Limpiar filtro</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Panel Izquierdo: Formulario de Registro -->
+    <div class="lg:col-span-1">
+        <div class="bg-cyber-card rounded-xl shadow-lg border border-slate-700 p-6 sticky top-24">
+            <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyber-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Registrar Nuevo Activo
+            </h2>
+            <form action="{{ url_for('listar_activos') }}" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-cyber-muted mb-1">Nombre (Hostname)</label>
+                    <input type="text" name="nombre" required class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-white focus:outline-none focus:border-cyber-primary">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-cyber-muted mb-1">Dirección IP</label>
+                    <input type="text" name="ip" required pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$" title="Ej. 192.168.1.10" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-white focus:outline-none focus:border-cyber-primary">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-cyber-muted mb-1">Sistema Operativo</label>
+                    <input type="text" name="sistema_operativo" required class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-white focus:outline-none focus:border-cyber-primary">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-cyber-muted mb-1">Criticidad del Negocio</label>
+                    <select name="criticidad" class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-white focus:outline-none focus:border-cyber-primary">
+                        <option value="Baja">Baja</option>
+                        <option value="Media">Media</option>
+                        <option value="Alta">Alta</option>
+                        <option value="Crítica">Crítica</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-cyber-primary hover:bg-cyber-primaryHover text-white font-medium py-2 px-4 rounded-lg transition-colors mt-4">
+                    Guardar Activo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panel Derecho: Lista de Activos -->
+    <div class="lg:col-span-2 space-y-4">
+        {% if activos %}
+            {% for activo in activos %}
+            <div class="bg-cyber-card border border-slate-700 rounded-xl p-5 shadow-lg hover:border-slate-500 transition-colors">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                            {{ activo.nombre }}
+                        </h3>
+                        <p class="text-sm text-cyber-primary font-mono mt-1">{{ activo.ip }}</p>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-full 
+                        {% if activo.criticidad == 'Crítica' %} bg-red-500/20 text-red-400 border border-red-500/30
+                        {% elif activo.criticidad == 'Alta' %} bg-orange-500/20 text-orange-400 border border-orange-500/30
+                        {% elif activo.criticidad == 'Media' %} bg-yellow-500/20 text-yellow-400 border border-yellow-500/30
+                        {% else %} bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 {% endif %}">
+                        {{ activo.criticidad }}
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                    <div><span class="text-slate-500">SO:</span> <span class="text-slate-300">{{ activo.sistema_operativo }}</span></div>
+                    <div><span class="text-slate-500">ID (BSON):</span> <span class="text-slate-300 font-mono text-xs">{{ activo._id }}</span></div>
+                </div>
+
+                <!-- Sección de Vulnerabilidades (Uso de Arrays en NoSQL) -->
+                <div class="border-t border-slate-700 pt-4 mt-2">
+                    <h4 class="text-sm font-semibold text-slate-300 mb-3">Vulnerabilidades Asociadas (CVEs)</h4>
+                    
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% if activo.cves_asociados %}
+                            {% for cve in activo.cves_asociados %}
+                            <div class="inline-flex items-center gap-1 bg-slate-900 border border-red-900/50 text-slate-300 text-xs px-2 py-1 rounded">
+                                <span class="font-mono">{{ cve }}</span>
+                                <!-- Formulario para remover vulnerabilidad ($pull) -->
+                                <form action="{{ url_for('remover_vulnerabilidad', activo_id=activo._id) }}" method="POST" class="inline">
+                                    <input type="hidden" name="codigo_cve" value="{{ cve }}">
+                                    <button type="submit" class="text-slate-500 hover:text-red-400 focus:outline-none ml-1" title="Remover ($pull)">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-xs text-emerald-500 flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Ninguna detectada
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Formulario para asignar vulnerabilidad ($push) -->
+                    <form action="{{ url_for('asignar_vulnerabilidad', activo_id=activo._id) }}" method="POST" class="flex gap-2">
+                        <select name="codigo_cve" required class="flex-grow bg-slate-900 border border-slate-700 rounded py-1 px-2 text-sm text-white focus:outline-none focus:border-cyber-primary">
+                            <option value="" disabled selected>Asignar CVE existente...</option>
+                            {% for cve_doc in cves %}
+                                {% if cve_doc.codigo_cve not in activo.cves_asociados %}
+                                    <option value="{{ cve_doc.codigo_cve }}">{{ cve_doc.codigo_cve }} ({{ cve_doc.severidad }})</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-3 py-1 rounded transition-colors" title="Añadir ($push)">
+                            Asignar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="bg-cyber-card border border-slate-700 rounded-xl p-10 text-center">
+                <svg class="w-12 h-12 text-slate-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                <h3 class="text-lg font-medium text-white">No se encontraron activos</h3>
+                <p class="text-cyber-muted mt-1">Registra un nuevo activo o ajusta los filtros de búsqueda.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

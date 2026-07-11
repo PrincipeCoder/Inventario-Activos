@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Activos y Vulnerabilidades</title>
+    <!-- Carga de Tailwind CSS a través de CDN (Modo Desarrollo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#0F172A', // slate-900
+                            card: '#1E293B', // slate-800
+                            primary: '#10B981', // emerald-500
+                            primaryHover: '#059669', // emerald-600
+                            accent: '#F43F5E', // rose-500
+                            text: '#F8FAFC', // slate-50
+                            muted: '#94A3B8' // slate-400
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animaciones sutiles para enriquecer la interfaz */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-cyber-bg text-cyber-text font-sans antialiased min-h-screen flex flex-col selection:bg-cyber-primary selection:text-white">
+
+    <!-- Navegación Principal -->
+    <nav class="bg-cyber-card border-b border-slate-700 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <!-- Icono de Escudo SVG -->
+                        <svg class="w-8 h-8 text-cyber-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        <span class="font-bold text-xl tracking-tight text-white">CyberAsset<span class="text-cyber-primary">Manager</span></span>
+                    </div>
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="{{ url_for('listar_activos') }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 {{ 'bg-slate-700 text-white' if request.endpoint == 'listar_activos' else 'text-cyber-muted hover:bg-slate-700 hover:text-white' }}">
+                                Activos
+                            </a>
+                            <a href="{{ url_for('listar_vulnerabilidades') }}" class="px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 {{ 'bg-slate-700 text-white' if request.endpoint == 'listar_vulnerabilidades' else 'text-cyber-muted hover:bg-slate-700 hover:text-white' }}">
+                                Base de Vulnerabilidades (CVEs)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto py-8 px-4 sm:px-6 lg:px-8 fade-in">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-cyber-card border-t border-slate-700 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-cyber-muted">
+            <p>&copy; 2026 CyberAsset Manager. Proyecto Académico - Base de Datos II (MongoDB).</p>
+        </div>
+    </footer>
+
+</body>
+</html>
